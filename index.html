@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PORT2PLAY — Giochi Browser, Porting PC &amp; Console WebAssembly</title>
+    <meta name="description" content="PORT2PLAY è il portale italiano per giocare gratis nel browser a oltre 50 porting PC, console WebAssembly e giochi HTML5 senza installazione, con mirror verificati dalla community e voti live." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://port2play.com/" />
+
+    <!-- =========================================================================
+         GOOGLE ADSENSE — CODICI UFFICIALI (NON MODIFICARE)
+    ========================================================================== -->
+    <meta name="google-adsense-account" content="ca-pub-4238763586518357" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4238763586518357" crossorigin="anonymous"></script>
+
+    <!-- Dati Strutturati Schema.org FAQPage per SEO & AdSense -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Come funziona PORT2PLAY senza scaricare file?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PORT2PLAY aggrega motori open-source compilati in WebAssembly (WASM), WebGL2 ed emulazione HTML5 che girano direttamente nel browser senza installazioni."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Perché alcuni giochi si aprono nel sito e altri in una nuova scheda?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "I mirror che supportano l'incorporamento si avviano nell'iframe integrato di PORT2PLAY. I portali protetti da header di sicurezza (come Quenq) si aprono in una nuova scheda dedicata per garantire massimi FPS."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Come vengono ordinati i mirror dei giochi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "I mirror vengono ordinati automaticamente in base alla media delle valutazioni a 5 stelle degli utenti e alle segnalazioni Funziona / Non carica della community."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "PORT2PLAY ospita ROM o file protetti da copyright?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. PORT2PLAY è una directory tecnica e un aggregatore di collegamenti verso progetti web pubblici, motori open-source e feed HTML5 autorizzati."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Space Grotesk', 'Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #060911;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        .bg-gaming {
+            background-image:
+                radial-gradient(circle at 15% 8%, rgba(6, 182, 212, 0.12), transparent 36%),
+                radial-gradient(circle at 85% 6%, rgba(139, 92, 246, 0.12), transparent 36%);
+        }
+        .game-card {
+            content-visibility: auto;
+            contain-intrinsic-size: 270px;
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .game-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(6, 182, 212, 0.65);
+            box-shadow: 0 12px 28px -10px rgba(6, 182, 212, 0.25);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gaming min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- =========================================================================
+         MODALITÀ STEALTH: FOGLIO EXCEL REALISTICO (Attivabile con ESC o pulsante)
+    ========================================================================== -->
+    <div id="stealthOverlay" class="hidden fixed inset-0 z-[120] bg-white text-slate-900 flex flex-col font-sans">
+        <div class="bg-[#107c41] text-white px-4 py-2 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-3">
+                <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-file-excel"></i> Excel</span>
+                <span class="opacity-90">Report_Trimestrale_2026.xlsx — Salvato</span>
+            </div>
+            <button type="button" onclick="toggleStealth(false)" class="px-3 py-1 rounded bg-white/20 hover:bg-white/30 text-white font-semibold transition">
+                Torna al Sito (ESC)
+            </button>
+        </div>
+        <div class="bg-[#f3f2f1] border-b border-gray-300 px-3 py-1.5 flex items-center gap-4 text-[11px] text-gray-700">
+            <span class="font-bold text-[#107c41] border-b-2 border-[#107c41] pb-0.5">Home</span>
+            <span>Inserisci</span><span>Layout</span><span>Formule</span><span>Dati</span><span>Revisione</span>
+        </div>
+        <div class="flex-1 overflow-auto">
+            <table class="w-full border-collapse text-xs">
+                <thead>
+                    <tr class="bg-gray-100 text-gray-700 font-semibold">
+                        <th class="border border-gray-300 w-10 py-1.5 text-center"></th>
+                        <th class="border border-gray-300 py-1.5 px-3 text-left">A — Codice Progetto</th>
+                        <th class="border border-gray-300 py-1.5 px-3 text-left">B — Dipartimento</th>
+                        <th class="border border-gray-300 py-1.5 px-3 text-right">C — Q1 Budget</th>
+                        <th class="border border-gray-300 py-1.5 px-3 text-right">D — Q2 Consuntivo</th>
+                        <th class="border border-gray-300 py-1.5 px-3 text-left">E — Stato</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td class="border border-gray-300 bg-gray-50 text-center">1</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">PRJ-2026-01</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Infrastruttura Cloud</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 14.200,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 13.890,50</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Approvato</td></tr>
+                    <tr><td class="border border-gray-300 bg-gray-50 text-center">2</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">PRJ-2026-02</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Analisi Traffico Web</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 8.500,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 8.120,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">In Corso</td></tr>
+                    <tr><td class="border border-gray-300 bg-gray-50 text-center">3</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">PRJ-2026-03</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Ottimizzazione CDN</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 6.300,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 6.290,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Completato</td></tr>
+                    <tr><td class="border border-gray-300 bg-gray-50 text-center">4</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">PRJ-2026-04</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Audit Sicurezza</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 9.750,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 9.410,25</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Approvato</td></tr>
+                    <tr><td class="border border-gray-300 bg-gray-50 text-center">5</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">PRJ-2026-05</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Reportistica Trimestrale</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 4.100,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5 text-right">€ 4.100,00</td><td contenteditable="true" class="border border-gray-300 px-3 py-1.5">Completato</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         HEADER & NAVBAR PRINCIPALE
+    ========================================================================== -->
+    <header class="sticky top-0 z-40 bg-[#060911]/95 backdrop-blur-md border-b border-slate-800/90">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <button type="button" onclick="navigateTo('catalog')" class="flex items-center gap-3 text-left group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-600 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-gamepad text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">PORT<span class="text-cyan-400">2</span>PLAY</span>
+                        <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">WEB &amp; WASM</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-none">Browser Ports • Multi-Mirror • Auto-Sync</p>
+                </div>
+            </button>
+
+            <!-- Barra di Ricerca -->
+            <div class="order-3 md:order-2 w-full md:w-auto md:flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Cerca GTA 5, Vice City, CS 1.6, Mario 64, Minecraft..."
+                    class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition"
+                />
+            </div>
+
+            <!-- Azioni Rapide -->
+            <div class="order-2 md:order-3 flex items-center gap-2">
+                <button type="button" onclick="syncLiveFeed(true)" title="Scarica nuovi giochi HTML5 live" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-200 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i id="syncFeedIcon" class="fa-solid fa-arrows-rotate"></i>
+                    <span class="hidden lg:inline">Sincronizza Nuovi Giochi Live</span>
+                </button>
+                <button type="button" onclick="toggleStealth(true)" title="Modalità Stealth Excel (ESC)" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-excel"></i>
+                    <span>Excel <span class="hidden sm:inline text-slate-400 text-[10px]">(ESC)</span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs Navigazione -->
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button type="button" id="navBtnCatalog" onclick="navigateTo('catalog')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border transition">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Catalogo Giochi Browser</span>
+                    <span id="navTotalBadge" class="px-2 py-0.5 rounded-md text-[11px] font-mono bg-black/30">50+</span>
+                </button>
+                <button type="button" id="navBtnPorting" onclick="navigateTo('porting')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border transition">
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>Porting &amp; Motori PC/Console</span>
+                </button>
+            </div>
+            <div id="liveSyncStatus" class="text-[11px] font-mono text-slate-400 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800">
+                Catalogo pronto
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================================
+         CONTENUTO PRINCIPALE
+    ========================================================================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+
+        <!-- ZONA ADSENSE 1: TOP LEADERBOARD (5217591988) -->
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/55 p-3 flex flex-col items-center justify-center min-h-[116px]">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">PUBBLICITÀ</span>
+            <div class="w-full max-w-[970px] min-h-[90px] flex items-center justify-center overflow-hidden rounded-xl bg-slate-950/50">
+                <ins class="adsbygoogle"
+                     style="display:block; width:100%;"
+                     data-ad-client="ca-pub-4238763586518357"
+                     data-ad-slot="5217591988"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}</script>
+            </div>
+        </div>
+
+        <!-- ===================================================================
+             VISTA 1: CATALOGO GIOCHI BROWSER & WEBASSEMBLY
+        ==================================================================== -->
+        <section id="catalogView" class="space-y-5">
+            <!-- Barra Filtri e Ordinamento -->
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3.5 sm:p-4 space-y-3">
+                <div id="categoryChips" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+                    <span id="catalogCounter" class="text-xs font-mono text-slate-400">Caricamento catalogo...</span>
+                    <div class="flex items-center gap-2">
+                        <label for="sortSelect" class="text-xs text-slate-400">Ordina:</label>
+                        <select id="sortSelect" onchange="renderCatalog()" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                            <option value="featured">Consigliati &amp; AAA Port</option>
+                            <option value="rating">Miglior Valutazione Utenti</option>
+                            <option value="az">Ordine Alfabetico (A-Z)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Griglia Giochi -->
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+            <!-- ZONA ADSENSE 2: MID-CATALOG (2604191880) -->
+            <div class="rounded-2xl border border-slate-800/90 bg-slate-900/55 p-3 flex flex-col items-center justify-center min-h-[116px]">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">PUBBLICITÀ</span>
+                <div class="w-full max-w-[970px] min-h-[90px] flex items-center justify-center overflow-hidden rounded-xl bg-slate-950/50">
+                    <ins class="adsbygoogle"
+                         style="display:block; width:100%;"
+                         data-ad-client="ca-pub-4238763586518357"
+                         data-ad-slot="2604191880"
+                         data-ad-format="auto"
+                         data-full-width-responsive="true"></ins>
+                    <script>try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}</script>
+                </div>
+            </div>
+
+            <!-- Sezione Editoriale & FAQ (Conformità AdSense) -->
+            <section class="space-y-5 pt-1">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <article class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-2">
+                        <h2 class="font-display font-bold text-sm text-cyan-400 flex items-center gap-2"><i class="fa-solid fa-compass"></i> Cos'è PORT2PLAY</h2>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            <strong>PORT2PLAY</strong> è l'indice italiano dedicato ai giochi eseguibili direttamente nel browser tramite <strong>WebAssembly (WASM)</strong>, WebGL2 e HTML5. Ogni gioco dispone di uno o più mirror ordinati automaticamente secondo le valutazioni a 5 stelle della community.
+                        </p>
+                    </article>
+                    <article class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-2">
+                        <h2 class="font-display font-bold text-sm text-violet-400 flex items-center gap-2"><i class="fa-solid fa-microchip"></i> Tecnologia WebAssembly</h2>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Grazie a WebAssembly e all'accelerazione GPU WebGL2, motori C/C++ come <strong>Xash3D</strong>, <strong>DevilutionX</strong>, <strong>OpenLara</strong> e <strong>js-dos</strong> girano a 60 FPS dentro Chrome, Edge, Brave o Firefox senza scaricare eseguibili.
+                        </p>
+                    </article>
+                    <article class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-2">
+                        <h2 class="font-display font-bold text-sm text-emerald-400 flex items-center gap-2"><i class="fa-solid fa-shield-halved"></i> Mirror Sicuri &amp; Auto-Sync</h2>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Vota i mirror con le stelle e usa i tasti <strong>Funziona ✓</strong> o <strong>Non carica ✕</strong> per spingere in cima i server più veloci. Online il catalogo si arricchisce anche con nuovi titoli HTML5 dal feed live.
+                        </p>
+                    </article>
+                </div>
+
+                <!-- FAQ -->
+                <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-3">
+                    <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+                        <i class="fa-solid fa-circle-question text-cyan-400"></i> Domande Frequenti (FAQ)
+                    </h2>
+                    <div class="space-y-2 text-xs">
+                        <details class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+                            <summary class="cursor-pointer font-bold text-slate-200">1. Devo scaricare o installare qualcosa per giocare?</summary>
+                            <p class="mt-2 text-slate-400 leading-relaxed">No. Tutti i titoli elencati si avviano nel browser o sul portale ufficiale ospitante senza file .exe né registrazione.</p>
+                        </details>
+                        <details class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+                            <summary class="cursor-pointer font-bold text-slate-200">2. Perché alcuni mirror come Quenq si aprono in una nuova scheda?</summary>
+                            <p class="mt-2 text-slate-400 leading-relaxed">Alcuni server applicano header di sicurezza (X-Frame-Options) o richiedono SharedArrayBuffer. L'apertura in nuova scheda garantisce schermo intero e zero errori.</p>
+                        </details>
+                        <details class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+                            <summary class="cursor-pointer font-bold text-slate-200">3. Come funziona la classifica dei mirror?</summary>
+                            <p class="mt-2 text-slate-400 leading-relaxed">Ogni voto a 5 stelle e ogni segnalazione Funziona / Non carica aggiorna il punteggio del mirror, spostando automaticamente in cima la versione più affidabile.</p>
+                        </details>
+                        <details class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5">
+                            <summary class="cursor-pointer font-bold text-slate-200">4. PORT2PLAY ospita ROM o file protetti da copyright?</summary>
+                            <p class="mt-2 text-slate-400 leading-relaxed">No. PORT2PLAY agisce esclusivamente come indice e aggregatore verso progetti web pubblici, motori open-source e feed HTML5 autorizzati.</p>
+                        </details>
+                    </div>
+                </div>
+            </section>
+        </section>
+
+        <!-- ===================================================================
+             VISTA 2: PLAYER GIOCO + SELETTORE MULTI-MIRROR + ZONA ADSENSE 3
+        ==================================================================== -->
+        <section id="playerView" class="hidden space-y-5">
+            <!-- Barra controlli Player -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button type="button" onclick="navigateTo('catalog')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                        <i class="fa-solid fa-arrow-left"></i> Catalogo
+                    </button>
+                    <div class="min-w-0">
+                        <h1 id="playerTitle" class="font-display font-bold text-base sm:text-lg text-white truncate">Titolo Gioco</h1>
+                        <p id="playerSubtitle" class="text-[11px] text-slate-400 truncate"></p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <a id="directOpenBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Apri in Nuova Scheda
+                    </a>
+                    <button type="button" onclick="enterFullscreen()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-expand"></i> Schermo Intero
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layout Player + Sidebar con gap-6 di sicurezza AdSense -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Colonna Sinistra (8 col): Stage Iframe + Lista Mirror -->
+                <div class="lg:col-span-8 space-y-5">
+                    <div id="iframeShell" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
+                        <iframe
+                            id="gameIframe"
+                            src="about:blank"
+                            title="Player Gioco Browser"
+                            class="w-full h-full border-0 bg-black"
+                            allow="fullscreen; autoplay; gamepad; pointer-lock; clipboard-read; clipboard-write"
+                            allowfullscreen
+                        ></iframe>
+
+                        <!-- Pannello dedicato per Mirror Esterni (es. Quenq) -->
+                        <div id="externalNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0b1121] via-[#131b35] to-[#070b14]">
+                            <div class="max-w-md space-y-4">
+                                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-mono font-bold">
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i> PORTALE ESTERNO PROTETTO
+                                </span>
+                                <h2 class="font-display font-bold text-xl text-white">Avvia in Nuova Scheda Dedicata</h2>
+                                <p class="text-xs text-slate-300 leading-relaxed">
+                                    Questo mirror blocca l'esecuzione interna in iframe per sicurezza o prestazioni WebAssembly. Avvialo nella scheda dedicata per giocare fluidamente oppure scegli un altro mirror qui sotto.
+                                </p>
+                                <a id="externalLaunchCta" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-lg transition">
+                                    <i class="fa-solid fa-rocket"></i> Apri in Nuova Scheda ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selettore Versioni / Mirror -->
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 space-y-3">
+                        <div>
+                            <h2 class="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-code-branch text-cyan-400"></i> Seleziona Versione / Mirror (Ordinati per Valutazione)
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Vota da 1 a 5 stelle o segnala se il link funziona: la classifica si aggiorna subito per tutti.</p>
+                        </div>
+                        <div id="mirrorList" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Colonna Destra (4 col): ZONA ADSENSE 3 (8062558814) + Scheda Tecnica -->
+                <aside class="lg:col-span-4 space-y-6">
+                    <div class="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-3 flex flex-col items-center justify-center min-h-[285px]">
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">PUBBLICITÀ</span>
+                        <div class="w-full min-h-[250px] flex items-center justify-center overflow-hidden rounded-xl bg-slate-950/50">
+                            <ins id="playerSidebarAd"
+                                 class="adsbygoogle"
+                                 style="display:block; width:100%;"
+                                 data-ad-client="ca-pub-4238763586518357"
+                                 data-ad-slot="8062558814"
+                                 data-ad-format="auto"
+                                 data-full-width-responsive="true"></ins>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-cyan-400">Scheda Tecnica &amp; Controlli</h3>
+                        <p id="playerTechInfo" class="text-xs text-slate-300 leading-relaxed"></p>
+                        <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                            <i class="fa-solid fa-keyboard mr-1 text-slate-500"></i> Premi <strong class="text-white">ESC</strong> in qualsiasi momento per la Modalità Excel.
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ===================================================================
+             VISTA 3: PORTING & MOTORI PC/CONSOLE + DIAGNOSTICA HARDWARE LIVE
+        ==================================================================== -->
+        <section id="portingView" class="hidden space-y-6">
+            <div class="rounded-2xl bg-gradient-to-r from-slate-900 via-[#10182d] to-slate-900 border border-slate-800 p-5 sm:p-6 space-y-2">
+                <span class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-[11px] font-mono font-bold">
+                    <i class="fa-solid fa-microchip"></i> WEBASSEMBLY &amp; OPEN-SOURCE ENGINES
+                </span>
+                <h1 class="font-display font-bold text-xl sm:text-2xl text-white">Porting &amp; Motori PC/Console</h1>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
+                    Diagnostica hardware live del tuo browser ed elenco dei motori open-source che permettono di eseguire classici PC e Console via WebAssembly.
+                </p>
+            </div>
+
+            <!-- Diagnostica Live -->
+            <div class="rounded-2xl bg-slate-900/85 border border-slate-800 p-5 space-y-4">
+                <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gauge-high text-cyan-400"></i> Diagnostica Hardware Browser Live
+                </h2>
+                <div id="diagGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 text-xs"></div>
+            </div>
+
+            <!-- Motori Open-Source -->
+            <div id="enginesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- ZONA ADSENSE 4: PRE-FOOTER (7664946878) -->
+        <div class="rounded-2xl border border-slate-800/90 bg-slate-900/55 p-3 flex flex-col items-center justify-center min-h-[116px]">
+            <span class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">PUBBLICITÀ</span>
+            <div class="w-full max-w-[970px] min-h-[90px] flex items-center justify-center overflow-hidden rounded-xl bg-slate-950/50">
+                <ins class="adsbygoogle"
+                     style="display:block; width:100%;"
+                     data-ad-client="ca-pub-4238763586518357"
+                     data-ad-slot="7664946878"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>try { (adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}</script>
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================================================
+         FOOTER LEGALE COMPLETO (GDPR, COOKIE, DMCA, TERMINI, CONTATTI)
+    ========================================================================== -->
+    <footer class="border-t border-slate-800/80 bg-[#04060b] py-8 mt-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <div class="font-display font-bold text-base text-white">PORT<span class="text-cyan-400">2</span>PLAY <span class="text-xs font-mono font-normal text-slate-500">port2play.com</span></div>
+                    <p class="text-xs text-slate-500 mt-1 max-w-md">Indice indipendente di giochi browser HTML5 e porting WebAssembly. Nessuna ROM o file protetto da copyright è ospitato sui nostri server.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-slate-400">
+                    <button type="button" onclick="openLegalModal('privacy')" class="hover:text-cyan-300 transition">Privacy Policy (GDPR)</button>
+                    <button type="button" onclick="openLegalModal('cookie')" class="hover:text-cyan-300 transition">Cookie Policy</button>
+                    <button type="button" onclick="openLegalModal('dmca')" class="hover:text-cyan-300 transition">Disclaimer &amp; DMCA</button>
+                    <button type="button" onclick="openLegalModal('terms')" class="hover:text-cyan-300 transition">Termini di Servizio</button>
+                    <button type="button" onclick="openLegalModal('contact')" class="hover:text-cyan-300 transition">Contatti</button>
+                    <button type="button" onclick="showCookieBanner()" class="text-cyan-400 hover:text-cyan-300 font-semibold transition">Gestisci Cookie</button>
+                </div>
+            </div>
+            <div class="pt-4 border-t border-slate-800/70 text-[11px] text-slate-500">
+                © 2026 PORT2PLAY — Tutti i marchi citati appartengono ai rispettivi proprietari.
+            </div>
+        </div>
+    </footer>
+
+    <!-- BANNER COOKIE GDPR -->
+    <div id="cookieBanner" class="hidden fixed bottom-3 inset-x-3 max-w-4xl mx-auto z-[90] p-4 rounded-2xl bg-[#0d1322]/98 border border-cyan-500/40 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-xs text-slate-300 leading-relaxed">
+            <strong class="text-white">Informativa Cookie (GDPR):</strong> Usiamo cookie tecnici per salvare i voti e <strong>Google AdSense</strong> per la pubblicità. Puoi accettare tutti i cookie o mantenere solo quelli tecnici.
+        </p>
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="saveCookieConsent('necessary')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Solo Tecnici</button>
+            <button type="button" onclick="saveCookieConsent('all')" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition">Accetta Tutti</button>
+        </div>
+    </div>
+
+    <!-- MODALE LEGALE -->
+    <div id="legalModal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeLegalModal()">
+        <div class="bg-[#0e1320] border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+                <h3 id="legalModalTitle" class="font-display font-bold text-base text-white">Informazioni Legali</h3>
+                <button type="button" onclick="closeLegalModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">✕</button>
+            </div>
+            <div id="legalModalBody" class="p-5 overflow-y-auto text-xs text-slate-300 space-y-3 leading-relaxed"></div>
+            <div class="p-3.5 bg-slate-950/70 border-t border-slate-800 flex justify-end">
+                <button type="button" onclick="closeLegalModal()" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">Chiudi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         LOGICA JAVASCRIPT (50+ PORTING BROWSER, AUTO-SYNC ASINCRONO, ZERO LAG)
+    ========================================================================== -->
+    <script>
+        window._playerAdLoaded = false;
+
+        const BASE_GAMES = [
+            // --- NUOVI TITOLI AAA & CLASSICI IN EVIDENZA ---
+            { id: "gta-4", title: "Grand Theft Auto IV (Browser Port)", category: "AAA Browser Port", engine: "Cloud / WebGL", steamAppId: 12210, featured: true, desc: "Vivi la storia di Niko Bellic a Liberty City direttamente dal browser tramite il player dedicato.", mirrors: [
+                { id: "gta4-m1", name: "InxanityLabs GTA IV Player", url: "https://www.inxanitylabs.com/games/grand-theft-auto-iv?site=inxanity-player", mode: "external", baseRating: 4.9, votes: 46 }
+            ]},
+            { id: "skyrim", title: "The Elder Scrolls V: Skyrim (Browser Port)", category: "AAA Browser Port", engine: "PlayTab Cloud Web", steamAppId: 489830, featured: true, desc: "Esplora le terre di Skyrim, combatti i draghi e forgia il tuo destino senza installazione.", mirrors: [
+                { id: "sky-m1", name: "PlayTab Skyrim Server", url: "https://bigpicture.playtab.fun/it/game/skyrim", mode: "external", baseRating: 4.9, votes: 54 }
+            ]},
+            { id: "spiderman-2002", title: "Spider-Man (2002) Browser Port", category: "AAA Browser Port", engine: "PlayTab WebGL", steamAppId: null, featured: true, desc: "Oscilla tra i grattacieli di New York nel classico Spider-Man del 2002 giocabile dal browser.", mirrors: [
+                { id: "spidey-m1", name: "PlayTab Spider-Man 2002", url: "https://bigpicture.playtab.fun/it/game/spiderman", mode: "external", baseRating: 4.8, votes: 41 }
+            ]},
+            { id: "resident-evil-1996", title: "Resident Evil (1996) Classic Web", category: "Platform & Avventura", engine: "Lemon-Web WASM", steamAppId: 304240, featured: true, desc: "Il capolavoro survival horror originale del 1996 nella Villa Spencer, compilato per browser.", mirrors: [
+                { id: "re1-m1", name: "Lemon-Web Resident Evil 1", url: "https://www.lemon-web.net/applications/lemon-web-games#residentevil1", mode: "external", baseRating: 4.8, votes: 39 }
+            ]},
+            { id: "aoe-2", title: "Age of Empires II (Browser Edition)", category: "RPG & Strategia", engine: "HTML5 / WebGL", steamAppId: 813780, featured: true, desc: "Costruisci il tuo impero medievale e guida le tue armate direttamente nell'iframe del browser.", mirrors: [
+                { id: "aoe2-m1", name: "Shellbear AoE2 Web", url: "https://shellbear.me/aoe2/", mode: "iframe", baseRating: 4.8, votes: 44 }
+            ]},
+            { id: "jak-3", title: "Jak and Daxter / Jak 3 (Web Port)", category: "Platform & Avventura", engine: "PlayTab WebGL", steamAppId: null, featured: true, desc: "Avventura platform 3D storica della serie Jak and Daxter giocabile dal browser.", mirrors: [
+                { id: "jak-m1", name: "PlayTab Jak & Daxter", url: "https://bigpicture.playtab.fun/it/game/jak-and-daxter-precursor-legacy", mode: "external", baseRating: 4.7, votes: 35 }
+            ]},
+
+            // --- GTA SERIES (MIRROR CORRETTI E VERIFICATI) ---
+            { id: "gta-5", title: "Grand Theft Auto V (Browser Cloud & Port)", category: "AAA Browser Port", engine: "Cloud / WebGL", steamAppId: 271590, featured: true, desc: "Esplora Los Santos nel browser tramite i 3 mirror web verificati e votati dalla community.", mirrors: [
+                { id: "gta5-m2", name: "FivePlay v2 Mirror", url: "https://v2.fiveplay.lol", mode: "iframe", baseRating: 4.8, votes: 51 },
+                { id: "gta5-m3", name: "FivePlay Standard", url: "https://fiveplay.lol", mode: "iframe", baseRating: 4.6, votes: 37 },
+                { id: "gta5-m4", name: "GTA5 Pages Cloud", url: "https://gta5-87g.pages.dev", mode: "iframe", baseRating: 4.5, votes: 29 }
+            ]},
+            { id: "gta-vc", title: "GTA: Vice City (WebAssembly Edition)", category: "AAA Browser Port", engine: "reVC / WASM", steamAppId: 12110, featured: true, desc: "Il classico open-world anni '80 convertito per browser con supporto tastiera, mouse e gamepad.", mirrors: [
+                { id: "vc-m1", name: "Quenq WebAssembly Port", url: "https://quenq.com/apps/vice-city/", mode: "external", baseRating: 4.9, votes: 76 },
+                { id: "vc-m2", name: "Rabisco Web Mirror", url: "https://gta.rabisco.net", mode: "iframe", baseRating: 4.6, votes: 38 },
+                { id: "vc-m3", name: "DOS.Zone Engine", url: "https://dos.zone/grand-theft-auto-vice-city/", mode: "external", baseRating: 4.5, votes: 29 }
+            ]},
+            { id: "gta-3", title: "Grand Theft Auto III (Browser Port)", category: "AAA Browser Port", engine: "re3 / WebGL", steamAppId: 12100, featured: true, desc: "Liberty City in 3D eseguibile senza installazione tramite port browser dedicati.", mirrors: [
+                { id: "gta3-m1", name: "EscapeRoad GTA 3 Browser", url: "https://escaperoad-3.com/games/gta-3-browser", mode: "external", baseRating: 4.7, votes: 42 },
+                { id: "gta3-m2", name: "PlayMiniGames GTA III", url: "https://playminigames.net/game/gta-3-grand-theft-auto-iii", mode: "external", baseRating: 4.5, votes: 31 }
+            ]},
+            { id: "gta-1-2", title: "GTA 1 & 2 (DOS.Zone WASM)", category: "Classici & Retro", engine: "js-dos WASM", steamAppId: 12170, featured: false, desc: "I due capitoli originali con visuale dall'alto emulati istantaneamente via DOS.Zone.", mirrors: [
+                { id: "gta1-m1", name: "DOS.Zone GTA Classic", url: "https://dos.zone/grand-theft-auto-1997/", mode: "external", baseRating: 4.5, votes: 22 }
+            ]},
+
+            // --- FPS, SANDBOX, PLATFORM & STRATEGIA ---
+            { id: "cs-16", title: "Counter-Strike 1.6 Browser", category: "FPS & Sparatutto", engine: "Xash3D WASM", steamAppId: 10, featured: true, desc: "Server multiplayer e bot di CS 1.6 direttamente nel browser con motore Xash3D.", mirrors: [
+                { id: "cs-m1", name: "Play-CS.com", url: "https://play-cs.com/en/servers", mode: "external", baseRating: 4.9, votes: 64 },
+                { id: "cs-m2", name: "CS-Online.club", url: "https://cs-online.club/en/servers", mode: "external", baseRating: 4.7, votes: 39 }
+            ]},
+            { id: "half-life", title: "Half-Life (Xash3D Web)", category: "FPS & Sparatutto", engine: "Xash3D WASM", steamAppId: 70, featured: true, desc: "L'avventura di Gordon Freeman compilata in WebAssembly con salvataggi locali.", mirrors: [
+                { id: "hl-m1", name: "Xash.su Web Port", url: "https://xash.su/", mode: "external", baseRating: 4.8, votes: 45 }
+            ]},
+            { id: "cod-zombies", title: "Call of Duty: Zombies (NZ:P)", category: "FPS & Sparatutto", engine: "FTEQW WASM", steamAppId: 42700, featured: true, desc: "Sopravvivenza zombie con mappe classiche, mistery box e perk nel browser.", mirrors: [
+                { id: "nzp-m1", name: "NZP.gay WebGL", url: "https://nzp.gay/", mode: "iframe", baseRating: 4.8, votes: 51 }
+            ]},
+            { id: "minecraft", title: "Minecraft Classic & Eaglercraft", category: "Sandbox & Arcade", engine: "WebGL / TeaVM", steamAppId: null, featured: true, desc: "Costruisci ed esplora mondi voxel direttamente dal browser senza installazione.", mirrors: [
+                { id: "mc-m1", name: "Classic.Minecraft.net", url: "https://classic.minecraft.net/", mode: "iframe", baseRating: 4.8, votes: 68 },
+                { id: "mc-m2", name: "Bloxd.io Voxel", url: "https://bloxd.io/", mode: "iframe", baseRating: 4.6, votes: 40 }
+            ]},
+            { id: "sm64", title: "Super Mario 64 (WebGL Port)", category: "Platform & Avventura", engine: "SM64 WebGL", steamAppId: null, featured: true, desc: "Porting nativo in WebGL di Super Mario 64 a 60 FPS giocabile subito senza ROM.", mirrors: [
+                { id: "sm64-m1", name: "Arkshocer SM64 WebGL", url: "https://arkshocer.github.io/sm64/", mode: "iframe", baseRating: 4.9, votes: 61 },
+                { id: "sm64-m2", name: "Notan127 SM64 PC Port WebGL", url: "https://notan127.github.io/SM64-PC-Port-WebGL/", mode: "iframe", baseRating: 4.8, votes: 47 }
+            ]},
+            { id: "nfs-mw", title: "Need for Speed: Most Wanted Web", category: "Corse & Guida", engine: "WebGL / WASM", steamAppId: null, featured: false, desc: "Sfida la Blacklist e fuggi dagli inseguimenti della polizia nel browser.", mirrors: [
+                { id: "nfsmw-m1", name: "Most Wanted Web Port", url: "https://www.retrogames.cc/", mode: "external", baseRating: 4.6, votes: 30 }
+            ]},
+            { id: "quake-3", title: "Quake III Arena WebGL", category: "FPS & Sparatutto", engine: "ioquake3 WASM", steamAppId: 2200, featured: true, desc: "Arena FPS frenetica a 60 FPS basata sul codice sorgente ioquake3.", mirrors: [
+                { id: "q3-m1", name: "QuakeJS.com", url: "http://www.quakejs.com/", mode: "external", baseRating: 4.8, votes: 44 }
+            ]},
+            { id: "quake-2", title: "Quake II (DOS.Zone WASM)", category: "FPS & Sparatutto", engine: "js-dos WASM", steamAppId: 2320, featured: false, desc: "Campagna completa contro gli Strogg giocabile nel browser via DOS.Zone.", mirrors: [
+                { id: "q2-m1", name: "DOS.Zone Quake II", url: "https://dos.zone/quake-ii-1997/", mode: "external", baseRating: 4.6, votes: 28 }
+            ]},
+            { id: "quake-1", title: "Quake (1996) DOS.Zone", category: "Classici & Retro", engine: "js-dos WASM", steamAppId: 2310, featured: false, desc: "Il classico 3D di id Software con controlli mouse moderni.", mirrors: [
+                { id: "q1-m1", name: "DOS.Zone Quake", url: "https://dos.zone/quake-1996/", mode: "external", baseRating: 4.7, votes: 31 }
+            ]},
+            { id: "doom-1", title: "DOOM (1993) DOS.Zone WASM", category: "Classici & Retro", engine: "js-dos WASM", steamAppId: 2280, featured: true, desc: "Il capostipite degli FPS emulato istantaneamente su DOS.Zone.", mirrors: [
+                { id: "doom1-m1", name: "DOS.Zone DOOM", url: "https://dos.zone/doom-dec-1993/", mode: "external", baseRating: 4.9, votes: 54 }
+            ]},
+            { id: "doom-2", title: "DOOM II: Hell on Earth", category: "Classici & Retro", engine: "js-dos WASM", steamAppId: 2300, featured: false, desc: "32 livelli infernali con Super Shotgun e nuovi nemici.", mirrors: [
+                { id: "doom2-m1", name: "DOS.Zone DOOM II", url: "https://dos.zone/doom-ii-hell-on-earth-oct-10-1994/", mode: "external", baseRating: 4.7, votes: 34 }
+            ]},
+            { id: "duke-3d", title: "Duke Nukem 3D", category: "FPS & Sparatutto", engine: "Build WASM", steamAppId: 225140, featured: false, desc: "L'iconico FPS anni '90 eseguibile via WebAssembly.", mirrors: [
+                { id: "dn3d-m1", name: "DOS.Zone Duke 3D", url: "https://dos.zone/duke-nukem-3d-jan-29-1996/", mode: "external", baseRating: 4.7, votes: 30 }
+            ]},
+            { id: "wolf-3d", title: "Wolfenstein 3D", category: "Classici & Retro", engine: "js-dos WASM", steamAppId: 2270, featured: false, desc: "Fuggi da Castel Wolfenstein nel primo sparatutto 3D della storia.", mirrors: [
+                { id: "w3d-m1", name: "DOS.Zone Wolf3D", url: "https://dos.zone/wolfenstein-3d-may-05-1992/", mode: "external", baseRating: 4.6, votes: 25 }
+            ]},
+            { id: "zelda-oot", title: "Zelda: Ocarina of Time Web", category: "Platform & Avventura", engine: "WebAssembly", steamAppId: null, featured: true, desc: "Esplora Hyrule direttamente dal browser con supporto controller.", mirrors: [
+                { id: "oot-m1", name: "RetroGames Zelda OoT", url: "https://www.retrogames.cc/n64-games/the-legend-of-zelda-ocarina-of-time.html", mode: "external", baseRating: 4.8, votes: 42 }
+            ]},
+            { id: "tomb-raider", title: "Tomb Raider I (OpenLara)", category: "Platform & Avventura", engine: "OpenLara WebGL", steamAppId: 224960, featured: true, desc: "Motore open-source OpenLara a 60 FPS con visuale prima/terza persona.", mirrors: [
+                { id: "tr-m1", name: "OpenLara WebGL", url: "http://xproger.info/projects/OpenLara/", mode: "external", baseRating: 4.9, votes: 53 }
+            ]},
+            { id: "diablo-1", title: "Diablo I (DevilutionX)", category: "RPG & Strategia", engine: "DevilutionX WASM", steamAppId: null, featured: true, desc: "Esplora i sotterranei di Tristram con DevilutionX compilato in WebAssembly.", mirrors: [
+                { id: "d1-m1", name: "DiabloWeb WASM", url: "https://d07riv.github.io/diabloweb/", mode: "iframe", baseRating: 4.9, votes: 49 }
+            ]},
+            { id: "red-alert-2", title: "Command & Conquer: Red Alert 2", category: "RPG & Strategia", engine: "Chrono Divide", steamAppId: 2229850, featured: true, desc: "Strategico in tempo reale ricreato in WebGL giocabile online nel browser.", mirrors: [
+                { id: "ra2-m1", name: "Chrono Divide", url: "https://game.chronodivide.com/", mode: "iframe", baseRating: 4.8, votes: 41 }
+            ]},
+            { id: "red-alert-1", title: "Command & Conquer: Red Alert 1", category: "RPG & Strategia", engine: "HTML5 Canvas", steamAppId: 2229840, featured: false, desc: "Porting fedele in JavaScript del primo Red Alert con campagna completa.", mirrors: [
+                { id: "ra1-m1", name: "C&C HTML5 Engine", url: "https://www.adityaravishankar.com/projects/games/command-and-conquer/", mode: "iframe", baseRating: 4.6, votes: 29 }
+            ]},
+            { id: "fallout-1", title: "Fallout (1997) DOS.Zone WASM", category: "RPG & Strategia", engine: "js-dos WASM", steamAppId: 38400, featured: false, desc: "Il GDR post-apocalittico originale giocabile con mouse via DOS.Zone.", mirrors: [
+                { id: "fo1-m1", name: "DOS.Zone Fallout", url: "https://dos.zone/fallout-1991/", mode: "external", baseRating: 4.7, votes: 33 }
+            ]},
+            { id: "fallout-2", title: "Fallout 2 (DOS.Zone WASM)", category: "RPG & Strategia", engine: "js-dos WASM", steamAppId: 38410, featured: false, desc: "Continua l'avventura nella Zona Contaminata senza installazione.", mirrors: [
+                { id: "fo2-m1", name: "DOS.Zone Fallout 2", url: "https://dos.zone/fallout-2-1998/", mode: "external", baseRating: 4.6, votes: 27 }
+            ]},
+            { id: "heroes-3", title: "Heroes of Might & Magic III", category: "RPG & Strategia", engine: "js-dos WASM", steamAppId: 297000, featured: false, desc: "Strategia a turni fantasy con mappe, castelli ed eroi.", mirrors: [
+                { id: "h3-m1", name: "DOS.Zone Heroes III", url: "https://dos.zone/heroes-of-might-and-magic-iii-the-restoration-of-erathia-1999/", mode: "external", baseRating: 4.7, votes: 33 }
+            ]},
+            { id: "aoe-1", title: "Age of Empires (1997)", category: "RPG & Strategia", engine: "js-dos WASM", steamAppId: 1017900, featured: false, desc: "Guida la tua civiltà dall'Età della Pietra all'Età del Ferro.", mirrors: [
+                { id: "aoe-m1", name: "DOS.Zone AoE", url: "https://dos.zone/age-of-empires-1997/", mode: "external", baseRating: 4.6, votes: 28 }
+            ]},
+            { id: "simcity-2000", title: "SimCity 2000", category: "RPG & Strategia", engine: "js-dos WASM", steamAppId: null, featured: false, desc: "Costruisci e gestisci la tua metropoli direttamente nel browser.", mirrors: [
+                { id: "sc2k-m1", name: "DOS.Zone SimCity 2000", url: "https://dos.zone/simcity-2000-1993/", mode: "external", baseRating: 4.6, votes: 24 }
+            ]},
+            { id: "crash-1", title: "Crash Bandicoot (PS1 Web)", category: "Platform & Avventura", engine: "EmulatorJS WASM", steamAppId: 731490, featured: false, desc: "Il platform 3D classico PlayStation eseguibile via WebAssembly.", mirrors: [
+                { id: "cb-m1", name: "RetroGames Crash", url: "https://www.retrogames.cc/psx-games/crash-bandicoot.html", mode: "external", baseRating: 4.7, votes: 36 }
+            ]},
+            { id: "tekken-3", title: "Tekken 3 (WebGL)", category: "Classici & Retro", engine: "WebAssembly Core", steamAppId: null, featured: false, desc: "Torneo King of Iron Fist a 60 FPS nel browser.", mirrors: [
+                { id: "tk3-m1", name: "RetroGames Tekken 3", url: "https://www.retrogames.cc/psx-games/tekken-3.html", mode: "external", baseRating: 4.8, votes: 44 }
+            ]},
+            { id: "mgs-1", title: "Metal Gear Solid (PS1 Web)", category: "Platform & Avventura", engine: "WebAssembly Core", steamAppId: 2131630, featured: false, desc: "Infiltrati a Shadow Moses con Solid Snake dal browser.", mirrors: [
+                { id: "mgs-m1", name: "RetroGames MGS", url: "https://www.retrogames.cc/psx-games/metal-gear-solid.html", mode: "external", baseRating: 4.7, votes: 32 }
+            ]},
+            { id: "re-2", title: "Resident Evil 2 (Classic Web)", category: "Platform & Avventura", engine: "WebAssembly Core", steamAppId: 883710, featured: false, desc: "Sopravvivi a Raccoon City con Leon e Claire senza installazione.", mirrors: [
+                { id: "re2-m1", name: "RetroGames RE2", url: "https://www.retrogames.cc/psx-games/resident-evil-2.html", mode: "external", baseRating: 4.7, votes: 29 }
+            ]},
+            { id: "sotn", title: "Castlevania: Symphony of the Night", category: "Platform & Avventura", engine: "WebAssembly Core", steamAppId: null, featured: false, desc: "Il capolavoro Metroidvania di Alucard giocabile nel browser.", mirrors: [
+                { id: "sotn-m1", name: "RetroGames SotN", url: "https://www.retrogames.cc/psx-games/castlevania-symphony-of-the-night.html", mode: "external", baseRating: 4.8, votes: 38 }
+            ]},
+            { id: "sf3-3rd", title: "Street Fighter III: 3rd Strike", category: "Classici & Retro", engine: "FBA WASM", steamAppId: 586200, featured: false, desc: "Picchiaduro arcade Capcom con sistema Parry a 60 FPS.", mirrors: [
+                { id: "sf3-m1", name: "RetroGames SF3", url: "https://www.retrogames.cc/arcade-games/street-fighter-iii-3rd-strike-fight-for-the-future.html", mode: "external", baseRating: 4.8, votes: 35 }
+            ]},
+            { id: "metal-slug-x", title: "Metal Slug X (NeoGeo WASM)", category: "Classici & Retro", engine: "NeoGeo WASM", steamAppId: 312610, featured: false, desc: "Run-and-gun arcade frenetico giocabile istantaneamente.", mirrors: [
+                { id: "msx-m1", name: "RetroGames Metal Slug X", url: "https://www.retrogames.cc/arcade-games/metal-slug-x-super-vehicle-001.html", mode: "external", baseRating: 4.8, votes: 40 }
+            ]},
+            { id: "slow-roads", title: "Slow Roads (Guida 3D)", category: "Corse & Guida", engine: "Three.js WebGL2", steamAppId: null, featured: false, desc: "Guida rilassante su strade infinite generate proceduralmente.", mirrors: [
+                { id: "sr-m1", name: "SlowRoads.io", url: "https://slowroads.io/", mode: "iframe", baseRating: 4.9, votes: 50 }
+            ]},
+            { id: "polytrack", title: "PolyTrack (Trackmania Web)", category: "Corse & Guida", engine: "WebGL2", steamAppId: null, featured: false, desc: "Corse arcade ad alta velocità con salti, looping ed editor tracciati.", mirrors: [
+                { id: "pt-m1", name: "Kodub PolyTrack", url: "https://www.kodub.com/apps/polytrack", mode: "iframe", baseRating: 4.8, votes: 37 }
+            ]},
+            { id: "hexgl", title: "HexGL (Wipeout WebGL)", category: "Corse & Guida", engine: "Three.js WebGL", steamAppId: null, featured: false, desc: "Corse futuristiche ad altissima velocità ispirate a Wipeout e F-Zero.", mirrors: [
+                { id: "hex-m1", name: "HexGL Official", url: "https://hexgl.bkcore.com/play/", mode: "iframe", baseRating: 4.7, votes: 33 }
+            ]},
+            { id: "drift-hunters", title: "Drift Hunters (WebGL 3D)", category: "Corse & Guida", engine: "Unity WebGL", steamAppId: null, featured: false, desc: "Personalizza auto da drift e accumula punti su circuiti 3D.", mirrors: [
+                { id: "dh-m1", name: "Drift Hunters Web", url: "https://drift-hunters.co/", mode: "external", baseRating: 4.6, votes: 31 }
+            ]},
+            { id: "krunker", title: "Krunker.io", category: "FPS & Sparatutto", engine: "Three.js WebGL", steamAppId: 1408720, featured: false, desc: "FPS competitivo veloce con classi, parkour e server istantanei.", mirrors: [
+                { id: "kr-m1", name: "Krunker.io", url: "https://krunker.io/", mode: "iframe", baseRating: 4.7, votes: 43 }
+            ]},
+            { id: "shell-shockers", title: "Shell Shockers", category: "FPS & Sparatutto", engine: "Babylon.js WebGL", steamAppId: null, featured: false, desc: "Arena FPS multiplayer 3D veloce direttamente nel browser.", mirrors: [
+                { id: "ss-m1", name: "ShellShock.io", url: "https://shellshock.io/", mode: "iframe", baseRating: 4.5, votes: 29 }
+            ]},
+            { id: "venge-io", title: "Venge.io (Arena FPS)", category: "FPS & Sparatutto", engine: "PlayCanvas WebGL", steamAppId: null, featured: false, desc: "Sparatutto tattico 3D con abilità e modalità a obiettivi.", mirrors: [
+                { id: "vg-m1", name: "Venge.io", url: "https://venge.io/", mode: "iframe", baseRating: 4.5, votes: 27 }
+            ]},
+            { id: "pokemon-showdown", title: "Pokémon Showdown", category: "RPG & Strategia", engine: "HTML5 Engine", steamAppId: null, featured: false, desc: "Simulatore di lotte competitive Pokémon con team builder completo.", mirrors: [
+                { id: "ps-m1", name: "PokemonShowdown.com", url: "https://play.pokemonshowdown.com/", mode: "iframe", baseRating: 4.9, votes: 55 }
+            ]},
+            { id: "celeste", title: "Celeste Classic (PICO-8)", category: "Platform & Avventura", engine: "PICO-8 WASM", steamAppId: 504230, featured: false, desc: "La versione originale PICO-8 di Celeste giocabile nel browser.", mirrors: [
+                { id: "cel-m1", name: "Lexaloffle PICO-8", url: "https://www.lexaloffle.com/bbs/widget.php?pid=15133", mode: "iframe", baseRating: 4.8, votes: 36 }
+            ]},
+            { id: "spelunky-html5", title: "Spelunky Classic HTML5", category: "Platform & Avventura", engine: "HTML5 Canvas", steamAppId: 239350, featured: false, desc: "Esplora caverne generate proceduralmente nel celebre roguelike platform.", mirrors: [
+                { id: "sp-m1", name: "Spelunky HTML5 Port", url: "https://tinysubversions.com/game/spelunky/", mode: "iframe", baseRating: 4.7, votes: 31 }
+            ]},
+            { id: "vampire-survivors", title: "Vampire Survivors Web", category: "Sandbox & Arcade", engine: "Phaser HTML5", steamAppId: 1794680, featured: false, desc: "Sopravvivi a orde infinite potenziando armi e reliquie nel browser.", mirrors: [
+                { id: "vs-m1", name: "Poncle Itch.io Web", url: "https://poncle.itch.io/vampire-survivors", mode: "external", baseRating: 4.9, votes: 48 }
+            ]},
+            { id: "tetrio", title: "TETR.IO", category: "Sandbox & Arcade", engine: "WebGL2", steamAppId: null, featured: false, desc: "Tetris competitivo moderno ultra-reattivo multiplayer e singolo.", mirrors: [
+                { id: "tet-m1", name: "TETR.IO Official", url: "https://tetr.io/", mode: "iframe", baseRating: 4.9, votes: 49 }
+            ]},
+            { id: "2048", title: "2048 (Original HTML5)", category: "Sandbox & Arcade", engine: "Vanilla JS", steamAppId: null, featured: false, desc: "Unisci le tessere numeriche fino a raggiungere 2048.", mirrors: [
+                { id: "2048-m1", name: "Play2048.co", url: "https://play2048.co/", mode: "iframe", baseRating: 4.6, votes: 25 }
+            ]},
+            { id: "slope-3d", title: "Slope 3D", category: "Corse & Guida", engine: "Unity WebGL", steamAppId: null, featured: false, desc: "Corsa infinita su discese neon ad altissima velocità.", mirrors: [
+                { id: "sl-m1", name: "Slope WebGL", url: "https://slope-game.github.io/", mode: "iframe", baseRating: 4.6, votes: 30 }
+            ]},
+            { id: "undertale", title: "Undertale (Bad Time Simulator)", category: "RPG & Strategia", engine: "HTML5 Canvas", steamAppId: 391540, featured: false, desc: "La celebre boss fight contro Sans ricreata fedelmente in HTML5.", mirrors: [
+                { id: "ut-m1", name: "Bad Time Simulator", url: "https://jcw87.github.io/c2-sans-fight/", mode: "iframe", baseRating: 4.8, votes: 42 }
+            ]},
+            { id: "lichess", title: "Lichess (Scacchi Online)", category: "RPG & Strategia", engine: "Stockfish WASM", steamAppId: null, featured: false, desc: "Scacchi online gratuiti con puzzle, tornei e motore Stockfish.", mirrors: [
+                { id: "lc-m1", name: "Lichess.org", url: "https://lichess.org/", mode: "external", baseRating: 4.9, votes: 52 }
+            ]},
+            { id: "superhot", title: "Superhot Prototype", category: "FPS & Sparatutto", engine: "WebGL", steamAppId: 322500, featured: false, desc: "Il prototipo originale di Superhot dove il tempo scorre solo se ti muovi.", mirrors: [
+                { id: "sh-m1", name: "Superhot Prototype", url: "https://superhotgame.com/play-prototype/", mode: "external", baseRating: 4.7, votes: 34 }
+            ]}
+        ];
+
+        const PORTING_ENGINES = [
+            { name: "Xash3D FWGS", games: "Half-Life, Counter-Strike 1.6", tech: "C++ -> Emscripten / WebGL2" },
+            { name: "re3 / reVC", games: "GTA III, GTA: Vice City", tech: "OpenRW / SDL2 / WASM" },
+            { name: "DevilutionX", games: "Diablo I & Hellfire", tech: "C++ -> WebAssembly" },
+            { name: "OpenLara", games: "Tomb Raider I–III", tech: "WebGL / 60 FPS" },
+            { name: "sm64js / WebGL", games: "Super Mario 64", tech: "JavaScript / WebGL" },
+            { name: "js-dos v8", games: "DOOM, Quake, Duke 3D, Fallout", tech: "DOSBox-X WASM" },
+            { name: "Chrono Divide", games: "Red Alert 2", tech: "TypeScript / WebGL" },
+            { name: "FTEQW WASM", games: "Call of Duty: Zombies (NZ:P)", tech: "C -> Emscripten / WebGL" },
+            { name: "Lemon-Web WASM", games: "Resident Evil (1996) Classic", tech: "WebAssembly / WebGL" }
+        ];
+
+        /* =====================================================================
+           STATO, STORAGE & SINCRONIZZAZIONE ASINCRONA NON BLOCCANTE
+        ===================================================================== */
+        const STORAGE_VOTES_KEY = "p2p_mirror_votes_v5";
+        const STORAGE_FEED_KEY = "p2p_live_feed_v5";
+        const CLOUD_GET_URL = "https://keyvalue.immanuel.co/api/KeyVal/GetValue/port2play_global_v5/ratings";
+        const CLOUD_SET_URL = "https://keyvalue.immanuel.co/api/KeyVal/UpdateValue/port2play_global_v5/ratings/";
+        const IS_HTTP = location.protocol === "http:" || location.protocol === "https:";
+
+        let allGames = [...BASE_GAMES];
+        let voteStore = {};
+        let selectedCategory = "Tutte";
+        let currentGame = null;
+        let currentMirror = null;
+        let searchTimer = null;
+
+        try { voteStore = JSON.parse(localStorage.getItem(STORAGE_VOTES_KEY) || "{}"); } catch (e) { voteStore = {}; }
+        try {
+            const cached = JSON.parse(localStorage.getItem(STORAGE_FEED_KEY) || "[]");
+            if (Array.isArray(cached) && cached.length) allGames = [...BASE_GAMES, ...cached];
+        } catch (e) {}
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function getMirrorStats(mirror) {
+            const c = voteStore[mirror.id] || { sum: 0, count: 0, ok: 0, fail: 0 };
+            const totalVotes = (mirror.votes || 10) + c.count;
+            const totalScore = ((mirror.baseRating || 4.5) * (mirror.votes || 10)) + c.sum;
+            const avg = Math.min(5, Math.max(1, totalScore / totalVotes));
+            const penalty = c.fail > c.ok + 2 ? -1.5 : 0;
+            return { avg: Number(avg.toFixed(1)), votes: totalVotes, ok: c.ok, fail: c.fail, rankScore: avg + penalty };
+        }
+
+        function getSortedMirrors(game) {
+            return [...game.mirrors].sort((a, b) => getMirrorStats(b).rankScore - getMirrorStats(a).rankScore);
+        }
+
+        function getGameBestRating(game) {
+            const sorted = getSortedMirrors(game);
+            return sorted.length ? getMirrorStats(sorted[0]).avg : 4.5;
+        }
+
+        function rateMirror(mirrorId, stars) {
+            if (!voteStore[mirrorId]) voteStore[mirrorId] = { sum: 0, count: 0, ok: 0, fail: 0 };
+            voteStore[mirrorId].sum += stars;
+            voteStore[mirrorId].count += 1;
+            saveVotesAndSync();
+            if (currentGame) renderMirrorsList(currentGame);
+            renderCatalog();
+        }
+
+        function reportMirrorStatus(mirrorId, isWorking) {
+            if (!voteStore[mirrorId]) voteStore[mirrorId] = { sum: 0, count: 0, ok: 0, fail: 0 };
+            if (isWorking) voteStore[mirrorId].ok += 1;
+            else voteStore[mirrorId].fail += 1;
+            saveVotesAndSync();
+            if (currentGame) renderMirrorsList(currentGame);
+            renderCatalog();
+        }
+
+        function saveVotesAndSync() {
+            try { localStorage.setItem(STORAGE_VOTES_KEY, JSON.stringify(voteStore)); } catch (e) {}
+            if (IS_HTTP) pushVotesToCloud();
+        }
+
+        async function syncVotesFromCloud() {
+            if (!IS_HTTP) return;
+            try {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 3500);
+                const res = await fetch(CLOUD_GET_URL, { signal: ctrl.signal });
+                clearTimeout(t);
+                if (!res.ok) return;
+                const parsed = JSON.parse(await res.text());
+                if (parsed && typeof parsed === "object") {
+                    for (const k of Object.keys(parsed)) {
+                        const l = voteStore[k] || { sum: 0, count: 0, ok: 0, fail: 0 };
+                        const r = parsed[k] || { sum: 0, count: 0, ok: 0, fail: 0 };
+                        voteStore[k] = {
+                            sum: Math.max(l.sum, r.sum || 0),
+                            count: Math.max(l.count, r.count || 0),
+                            ok: Math.max(l.ok, r.ok || 0),
+                            fail: Math.max(l.fail, r.fail || 0)
+                        };
+                    }
+                    localStorage.setItem(STORAGE_VOTES_KEY, JSON.stringify(voteStore));
+                    renderCatalog();
+                }
+            } catch (e) {}
+        }
+
+        async function pushVotesToCloud() {
+            try {
+                const payload = encodeURIComponent(JSON.stringify(voteStore));
+                if (payload.length > 3800) return;
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 3500);
+                await fetch(CLOUD_SET_URL + payload, { method: "POST", signal: ctrl.signal });
+                clearTimeout(t);
+            } catch (e) {}
+        }
+
+        async function syncLiveFeed(manual = false) {
+            const statusEl = document.getElementById("liveSyncStatus");
+            const iconEl = document.getElementById("syncFeedIcon");
+            if (!IS_HTTP && !manual) {
+                if (statusEl) statusEl.textContent = "Anteprima locale veloce (Feed live attivo su port2play.com)";
+                return;
+            }
+            if (iconEl) iconEl.classList.add("fa-spin");
+            if (statusEl) statusEl.textContent = "Sincronizzazione feed HTML5...";
+            try {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 3500);
+                const res = await fetch("https://gamemonetize.com/feed.php?format=0&num=30&page=1", { signal: ctrl.signal });
+                clearTimeout(t);
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    const mapped = data.slice(0, 30).map((item, idx) => ({
+                        id: "gm-" + (item.id || idx),
+                        title: item.title || "Browser Game",
+                        category: mapFeedCategory(item.category),
+                        engine: "HTML5 Live",
+                        customThumb: item.thumb || "",
+                        featured: false,
+                        desc: (item.description || "Gioco HTML5 avviabile istantaneamente nel browser.").slice(0, 130),
+                        mirrors: [{ id: "gm-m-" + (item.id || idx), name: "Server HTML5 Live", url: item.url, mode: "iframe", baseRating: 4.4, votes: 12 }]
+                    })).filter(g => g.mirrors[0].url);
+
+                    localStorage.setItem(STORAGE_FEED_KEY, JSON.stringify(mapped));
+                    allGames = [...BASE_GAMES, ...mapped];
+                    buildCategoryChips();
+                    renderCatalog();
+                    if (statusEl) statusEl.textContent = `Auto-Sync: ${BASE_GAMES.length} Porting + ${mapped.length} Live`;
+                }
+            } catch (e) {
+                if (statusEl) statusEl.textContent = "Catalogo base attivo (Feed live automatico online)";
+            } finally {
+                if (iconEl) iconEl.classList.remove("fa-spin");
+            }
+        }
+
+        function mapFeedCategory(raw) {
+            const s = String(raw || "").toLowerCase();
+            if (s.includes("shoot") || s.includes("gun")) return "FPS & Sparatutto";
+            if (s.includes("rac") || s.includes("car") || s.includes("driv")) return "Corse & Guida";
+            if (s.includes("rpg") || s.includes("strat")) return "RPG & Strategia";
+            return "Sandbox & Arcade";
+        }
+
+        /* =====================================================================
+           NAVIGAZIONE & RENDERING CATALOGO
+        ===================================================================== */
+        function navigateTo(view) {
+            const iframe = document.getElementById("gameIframe");
+            if (view !== "player" && iframe) iframe.src = "about:blank";
+
+            document.getElementById("catalogView").classList.toggle("hidden", view !== "catalog");
+            document.getElementById("playerView").classList.toggle("hidden", view !== "player");
+            document.getElementById("portingView").classList.toggle("hidden", view !== "porting");
+
+            const activeCls = "bg-gradient-to-r from-cyan-600/25 to-blue-600/25 border-cyan-500/60 text-white shadow-lg";
+            const idleCls = "bg-slate-900/80 border-slate-800 text-slate-400 hover:text-white";
+            document.getElementById("navBtnCatalog").className = `flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border transition ${view !== "porting" ? activeCls : idleCls}`;
+            document.getElementById("navBtnPorting").className = `flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-bold text-xs sm:text-sm border transition ${view === "porting" ? activeCls : idleCls}`;
+
+            if (view === "porting") runDiagnostics();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function buildCategoryChips() {
+            const cats = ["Tutte", ...new Set(allGames.map(g => g.category))];
+            document.getElementById("categoryChips").innerHTML = cats.map(c => {
+                const isAct = c === selectedCategory;
+                return `<button type="button" onclick="selectCategory('${c.replace(/'/g, "\\'")}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${isAct ? "bg-cyan-500/20 border-cyan-500/60 text-cyan-200" : "bg-slate-950/70 border-slate-800 text-slate-400 hover:text-white"}">${escapeHtml(c)}</button>`;
+            }).join("");
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            buildCategoryChips();
+            renderCatalog();
+        }
+
+        function getCoverHtml(game) {
+            const imgUrl = game.customThumb || (game.steamAppId ? `https://cdn.akamai.steamstatic.com/steam/apps/${game.steamAppId}/header.jpg` : "");
+            const safeTitle = escapeHtml(game.title).replace(/'/g, "");
+            if (!imgUrl) {
+                return `<div class="w-full h-full flex items-center justify-center p-4 text-center bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-950 font-display font-bold text-sm text-slate-200">${escapeHtml(game.title)}</div>`;
+            }
+            return `<img src="${imgUrl}" alt="${escapeHtml(game.title)}" loading="lazy" decoding="async" onerror="this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center p-4 text-center bg-gradient-to-br from-slate-800 via-indigo-950 to-slate-950 font-display font-bold text-sm text-slate-200\\'>${safeTitle}</div>'" class="w-full h-full object-cover" />`;
+        }
+
+        function renderCatalog() {
+            const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+            const sortMode = document.getElementById("sortSelect").value;
+
+            let list = allGames.filter(g => {
+                const matchCat = selectedCategory === "Tutte" || g.category === selectedCategory;
+                const matchQ = !q || g.title.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q) || g.engine.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            if (sortMode === "rating") list.sort((a, b) => getGameBestRating(b) - getGameBestRating(a));
+            else if (sortMode === "az") list.sort((a, b) => a.title.localeCompare(b.title));
+            else list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+
+            document.getElementById("navTotalBadge").textContent = String(allGames.length);
+            document.getElementById("catalogCounter").textContent = `${list.length} giochi browser mostrati (${allGames.length} totali)`;
+
+            const grid = document.getElementById("gamesGrid");
+            if (!list.length) {
+                grid.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center text-sm text-slate-400">Nessun gioco trovato per la ricerca inserita.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(g => {
+                const rating = getGameBestRating(g);
+                return `
+                    <article onclick="openGame('${g.id}')" class="game-card cursor-pointer rounded-2xl bg-[#0f1626] border border-slate-800/90 overflow-hidden flex flex-col">
+                        <div class="relative aspect-video bg-slate-950 overflow-hidden">
+                            ${getCoverHtml(g)}
+                            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-black/80 text-cyan-300 border border-slate-700/80">${escapeHtml(g.engine)}</span>
+                            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-black/85 text-amber-300">★ ${rating.toFixed(1)}</span>
+                        </div>
+                        <div class="p-3.5 flex-1 flex flex-col gap-1.5">
+                            <h3 class="font-display font-bold text-sm text-white line-clamp-1">${escapeHtml(g.title)}</h3>
+                            <div class="text-[11px] text-slate-400">${escapeHtml(g.category)} • ${g.mirrors.length} ${g.mirrors.length === 1 ? "versione" : "mirror"}</div>
+                            <p class="text-[11px] text-slate-400 line-clamp-2 leading-relaxed mt-0.5">${escapeHtml(g.desc)}</p>
+                            <div class="mt-auto pt-2 border-t border-slate-800/70 flex items-center justify-between text-xs font-bold text-cyan-300">
+                                <span>Scegli versione</span>
+                                <span>Gioca <i class="fa-solid fa-play text-[10px] ml-0.5"></i></span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        /* =====================================================================
+           PLAYER & SELETTORE MIRROR
+        ===================================================================== */
+        function openGame(gameId) {
+            const game = allGames.find(g => g.id === gameId);
+            if (!game) return;
+            currentGame = game;
+            navigateTo("player");
+
+            document.getElementById("playerTitle").textContent = game.title;
+            document.getElementById("playerSubtitle").textContent = `${game.category} • Motore: ${game.engine}`;
+            document.getElementById("playerTechInfo").textContent = `${game.desc} Comandi consigliati: tastiera (WASD + Spazio) e mouse. Clicca dentro il riquadro di gioco per attivare l'audio.`;
+
+            const sorted = getSortedMirrors(game);
+            if (sorted.length) selectMirror(sorted[0].id);
+            renderMirrorsList(game);
+
+            // Inizializza Zona AdSense 3 una sola volta quando visibile
+            if (!window._playerAdLoaded) {
+                window._playerAdLoaded = true;
+                setTimeout(() => {
+                    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+                }, 200);
+            }
+        }
+
+        function selectMirror(mirrorId) {
+            if (!currentGame) return;
+            const mirror = currentGame.mirrors.find(m => m.id === mirrorId) || currentGame.mirrors[0];
+            currentMirror = mirror;
+
+            const iframe = document.getElementById("gameIframe");
+            const extNotice = document.getElementById("externalNotice");
+            document.getElementById("directOpenBtn").href = mirror.url;
+            document.getElementById("externalLaunchCta").href = mirror.url;
+
+            if (mirror.mode === "external") {
+                iframe.src = "about:blank";
+                extNotice.classList.remove("hidden");
+            } else {
+                extNotice.classList.add("hidden");
+                iframe.src = mirror.url;
+            }
+            renderMirrorsList(currentGame);
+        }
+
+        function renderMirrorsList(game) {
+            const sorted = getSortedMirrors(game);
+            document.getElementById("mirrorList").innerHTML = sorted.map((m, idx) => {
+                const stats = getMirrorStats(m);
+                const isSel = currentMirror && currentMirror.id === m.id;
+                const modeBadge = m.mode === "external"
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Apri Esterno ↗</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Gioca sul Sito</span>`;
+                const starsHtml = [1, 2, 3, 4, 5].map(n =>
+                    `<button type="button" onclick="rateMirror('${m.id}', ${n})" title="Vota ${n} stelle" class="text-sm transition hover:scale-125 ${n <= Math.round(stats.avg) ? "text-amber-400" : "text-slate-600 hover:text-amber-300"}">★</button>`
+                ).join("");
+
+                return `
+                    <div class="p-3.5 rounded-xl border transition ${isSel ? "bg-cyan-950/30 border-cyan-500/60" : "bg-slate-950/70 border-slate-800"} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-bold text-sm text-white">#${idx + 1} ${escapeHtml(m.name)}</span>
+                                ${modeBadge}
+                            </div>
+                            <div class="text-[11px] text-slate-400">
+                                Media: <strong class="text-amber-300">${stats.avg.toFixed(1)}/5</strong> (${stats.votes} voti) • Conferme: <span class="text-emerald-300">${stats.ok} ✓</span> / <span class="text-rose-300">${stats.fail} ✕</span>
+                            </div>
+                            <div class="flex items-center gap-1 pt-0.5">${starsHtml}</div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="selectMirror('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isSel ? "bg-cyan-600 text-white" : "bg-slate-800 hover:bg-slate-700 text-cyan-300"}">${m.mode === "external" ? "Seleziona" : "Avvia Qui"}</button>
+                            <button type="button" onclick="reportMirrorStatus('${m.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-500/20 border border-slate-700 text-emerald-300 text-xs font-semibold transition">Funziona ✓</button>
+                            <button type="button" onclick="reportMirrorStatus('${m.id}', false)" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 border border-slate-700 text-rose-300 text-xs font-semibold transition">Non carica ✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function enterFullscreen() {
+            const shell = document.getElementById("iframeShell");
+            if (shell && shell.requestFullscreen) shell.requestFullscreen();
+        }
+
+        /* =====================================================================
+           DIAGNOSTICA HARDWARE LIVE & MOTORI PORTING
+        ===================================================================== */
+        function runDiagnostics() {
+            const hasWasm = typeof WebAssembly === "object";
+            let hasWebGL2 = false;
+            let gpuName = "WebGL Standard";
+            try {
+                const c = document.createElement("canvas");
+                const gl = c.getContext("webgl2") || c.getContext("webgl");
+                hasWebGL2 = Boolean(c.getContext("webgl2"));
+                if (gl) {
+                    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+                    if (dbg) gpuName = gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || gpuName;
+                }
+            } catch (e) {}
+
+            const cores = navigator.hardwareConcurrency || "N/D";
+            const ram = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "N/D";
+
+            document.getElementById("diagGrid").innerHTML = `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] font-mono text-slate-500 uppercase">WebAssembly</div><div class="font-bold text-emerald-300 mt-1">${hasWasm ? "Supportato ✓" : "Assente"}</div></div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] font-mono text-slate-500 uppercase">WebGL2</div><div class="font-bold text-emerald-300 mt-1">${hasWebGL2 ? "Attivo ✓" : "WebGL1"}</div></div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] font-mono text-slate-500 uppercase">CPU Core</div><div class="font-bold text-white mt-1">${cores}</div></div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] font-mono text-slate-500 uppercase">RAM Stimata</div><div class="font-bold text-white mt-1">${ram}</div></div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 col-span-2 sm:col-span-1"><div class="text-[10px] font-mono text-slate-500 uppercase">GPU</div><div class="font-bold text-cyan-300 mt-1 truncate" title="${escapeHtml(gpuName)}">${escapeHtml(gpuName)}</div></div>
+            `;
+
+            document.getElementById("enginesGrid").innerHTML = PORTING_ENGINES.map(e => `
+                <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-display font-bold text-sm text-white">${escapeHtml(e.name)}</h3>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300">WASM</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Titoli: ${escapeHtml(e.games)}</p>
+                    <div class="text-[11px] font-mono text-cyan-300">${escapeHtml(e.tech)}</div>
+                </div>
+            `).join("");
+        }
+
+        /* =====================================================================
+           STEALTH EXCEL, COOKIE GDPR & MODALI LEGALI
+        ===================================================================== */
+        function toggleStealth(force) {
+            const el = document.getElementById("stealthOverlay");
+            const show = typeof force === "boolean" ? force : el.classList.contains("hidden");
+            el.classList.toggle("hidden", !show);
+            document.title = show ? "Report_Trimestrale_2026.xlsx - Excel" : "PORT2PLAY — Giochi Browser, Porting PC & Console WebAssembly";
+        }
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                const modal = document.getElementById("legalModal");
+                if (modal && !modal.classList.contains("hidden")) { closeLegalModal(); return; }
+                toggleStealth();
+            }
+        });
+
+        function showCookieBanner() { document.getElementById("cookieBanner").classList.remove("hidden"); }
+        function saveCookieConsent(val) {
+            try { localStorage.setItem("p2p_cookie_consent", val); } catch (e) {}
+            document.getElementById("cookieBanner").classList.add("hidden");
+        }
+
+        const LEGAL_DOCS = {
+            privacy: { title: "Privacy Policy (GDPR — Reg. UE 2016/679)", body: "<p>PORT2PLAY rispetta la privacy dei visitatori. Non richiediamo registrazione né dati personali. Voti e preferenze vengono salvati nel browser tramite <code>localStorage</code> e sincronizzati in forma anonima.</p><p>Per gli annunci pubblicitari utilizziamo <strong>Google AdSense</strong> (<code>ca-pub-4238763586518357</code>), che può utilizzare cookie in base alle preferenze espresse nel banner.</p>" },
+            cookie: { title: "Cookie Policy", body: "<p>Utilizziamo cookie tecnici indispensabili al funzionamento del catalogo e, previo consenso, cookie pubblicitari di terze parti (Google AdSense) per sostenere gratuitamente il sito.</p>" },
+            dmca: { title: "Disclaimer Copyright & Policy DMCA", body: "<p>PORT2PLAY è un indice tecnico di collegamenti verso progetti web pubblici, motori open-source WebAssembly e feed HTML5 autorizzati. Nessuna ROM o file protetto da copyright è ospitato sui nostri server.</p><p>Per segnalazioni DMCA scrivere a: <strong>dmca@port2play.com</strong>.</p>" },
+            terms: { title: "Termini di Servizio", body: "<p>Il servizio è fornito gratuitamente 'così come è'. La disponibilità dei mirror esterni dipende dai rispettivi gestori.</p>" },
+            contact: { title: "Contatti & Segnalazioni", body: "<p>Email generale e privacy: <strong>info@port2play.com</strong><br/>Segnalazioni Copyright / DMCA: <strong>dmca@port2play.com</strong></p>" }
+        };
+
+        function openLegalModal(key) {
+            const doc = LEGAL_DOCS[key];
+            if (!doc) return;
+            document.getElementById("legalModalTitle").textContent = doc.title;
+            document.getElementById("legalModalBody").innerHTML = doc.body;
+            document.getElementById("legalModal").classList.remove("hidden");
+        }
+
+        function closeLegalModal() { document.getElementById("legalModal").classList.add("hidden"); }
+
+        /* =====================================================================
+           AVVIO ISTANTANEO (ZERO BLOCCHI IN LOCALE E ONLINE)
+        ===================================================================== */
+        document.addEventListener("DOMContentLoaded", () => {
+            document.getElementById("searchInput").addEventListener("input", () => {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    if (document.getElementById("catalogView").classList.contains("hidden")) navigateTo("catalog");
+                    renderCatalog();
+                }, 100);
+            });
+
+            navigateTo("catalog");
+            buildCategoryChips();
+            renderCatalog();
+
+            try {
+                if (!localStorage.getItem("p2p_cookie_consent")) showCookieBanner();
+            } catch (e) {}
+
+            if (IS_HTTP) {
+                setTimeout(() => {
+                    syncVotesFromCloud();
+                    syncLiveFeed(false);
+                }, 700);
+            } else {
+                document.getElementById("liveSyncStatus").textContent = "Anteprima locale veloce (Auto-sync attivo online)";
+            }
+        });
+    </script>
+</body>
+</html>
